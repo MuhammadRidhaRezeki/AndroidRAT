@@ -7,12 +7,15 @@
 
 Implan Android berbasis Kotlin yang berjalan sebagai foreground service, mencari alamat konsol lewat broadcast UDP, lalu menerima perintah melalui koneksi TCP JSON satu baris.
 
-> Modul ini dipakai pada perangkat atau emulator yang dikuasai. Yang dipublikasikan di repo adalah kode sumber, bukan biner siap pakai.
+> **Authorized use only.** This is a security-research / lab project for devices and emulators you own or are explicitly authorized to test. Do not install it on, or use it against, any device, account, or network without the owner's clear permission. You are responsible for complying with applicable law and policy. The repository publishes source code for study in a controlled lab, not a ready-to-use binary.
+>
+> Modul ini hanya untuk perangkat atau emulator milik sendiri / yang diizinkan secara eksplisit untuk diuji. Yang dipublikasikan di repo adalah kode sumber, bukan biner siap pakai.
 
 ---
 
 ## Daftar isi
 
+- [Tech stack](#tech-stack)
 - [Arsitektur](#arsitektur)
 - [Komponen](#komponen)
 - [Protokol](#protokol)
@@ -20,7 +23,20 @@ Implan Android berbasis Kotlin yang berjalan sebagai foreground service, mencari
 - [Daftar perintah](#daftar-perintah)
 - [Build APK](#build-apk)
 - [Struktur folder](#struktur-folder)
-- [Sebelum push](#sebelum-push)
+- [Artefak & .gitignore](#artefak--gitignore)
+- [Lisensi](#lisensi)
+
+---
+
+## Tech stack
+
+| Layer | Technology |
+|---|---|
+| Android client | Kotlin 2.0.0, Android Gradle Plugin 8.5.2 |
+| Android SDK | compileSdk / targetSdk 34, minSdk 26, Java / Kotlin JVM target 17 |
+| Console | Python 3 (`c2.py`) |
+| Transport | TCP 4444 (newline-delimited JSON), UDP 4445 (discovery) |
+| Build | Android Studio / Gradle, or the manual Windows `build.bat` pipeline |
 
 ---
 
@@ -182,13 +198,14 @@ Hasil: `build_manual/app-debug-signed.apk`. Versi di `build.gradle` adalah `1.1`
 
 ```text
 AndroidRAT/
+├── .gitignore
+├── LICENSE
 ├── README.md
 ├── c2.py
 ├── build.bat
 ├── settings.gradle
 ├── build.gradle
 ├── gradle.properties
-├── local.properties
 ├── app/
 │   ├── build.gradle
 │   ├── proguard-rules.pro
@@ -210,20 +227,29 @@ AndroidRAT/
 │               ├── ShellExecutor.kt
 │               ├── FileBrowser.kt
 │               └── MediaCapture.kt
-├── build_manual/
-└── loot/
 ```
+
+Generated / local-only paths (`local.properties`, `build_manual/`, `loot/`, `app/build/`, APKs and Python caches) are not tracked; they are covered by `.gitignore` (see below).
 
 ---
 
-## Sebelum push
+## Artefak & .gitignore
 
-| Item | Lokasi | Tindakan |
-|---|---|---|
-| `local.properties` | root folder | berisi path SDK lokal — ganti atau abaikan |
-| Path absolut di `build.bat` | root folder | ubah ke variabel lingkungan sebelum dipakai orang lain |
-| `*.apk`, `classes.dex`, `classes.jar` | `build_manual/`, `app/build/` | jangan ikut di-commit |
-| `__pycache__`, `*.pyc` | root folder | tambahkan ke `.gitignore` |
-| `loot/` | hasil konsol | pastikan kosong atau terabaikan sebelum push |
+A `.gitignore` is included in this repository. It already covers, among others:
 
-Belum ada `.gitignore` di folder ini. Tambahkan sebelum `git add .` bila repo belum mengabaikan artefak dari root.
+| Path / pattern | Why it stays out of git |
+|---|---|
+| `local.properties` | Local Android SDK path |
+| `.gradle/`, `.idea/`, `build/`, `app/build/` | IDE and Gradle build output |
+| `build_manual/` | Output of the manual `build.bat` pipeline |
+| `loot/` | Files saved by the console during a lab session |
+| `*.apk`, `*.jar`, `*.dex`, `*.class`, `*.idsig` | Build artifacts |
+| `__pycache__/`, `*.py[cod]`, `*.log` | Python cache and logs |
+
+Before pushing changes, still check `git status` so no lab output, device data, keystore, or machine-specific path (for example the absolute paths in `build.bat`, which must be adjusted per machine) is committed by accident.
+
+---
+
+## Lisensi
+
+MIT — see [LICENSE](LICENSE). The license covers the source code; it does not grant permission to use this project against devices or networks you do not own or are not authorized to test.
